@@ -1,22 +1,21 @@
-
 searches:
 
   # ==========================================
-  # SEARCH 1: FRANCE
+  # SEARCH: DESIGNER & JUNIOR DESIGNER - GENEVA
   # ==========================================
 
-  - name: "Graphic Designer - France"
+  - name: "Designer & Junior Designer - Geneva"
 
     keywords:
+      - "Designer"
+      - "Junior Designer"
       - "Graphic Designer"
-      - "Graphic Design"
-      - "Designer graphique"
-      - "Graphiste"
+      - "Junior Graphic Designer"
       - "Visual Designer"
       - "Brand Designer"
       - "Digital Designer"
 
-    location: "France"
+    location: "Geneva, Switzerland"
 
     match_mode: any
 
@@ -25,79 +24,10 @@ searches:
       - "stages"
       - "intern"
       - "internship"
+      - "apprenticeship"
+      - "trainee"
       - "alternance"
       - "apprentissage"
-      - "CDD"
-      - "intérim"
-
-    remote_only: false
-
-    recipients: []
-
-    max_results: 25
-
-    enabled: true
-
-
-  # ==========================================
-  # SEARCH 2: JAKARTA, INDONESIA
-  # ==========================================
-
-  - name: "Graphic Designer - Jakarta"
-
-    keywords:
-      - "Graphic Designer"
-      - "Graphic Design"
-      - "Desainer Grafis"
-      - "Desain Grafis"
-      - "Visual Designer"
-      - "Brand Designer"
-      - "Digital Designer"
-
-    location: "Jakarta, Indonesia"
-
-    match_mode: any
-
-    exclude:
-      - "intern"
-      - "internship"
-      - "magang"
-      - "trainee"
-
-    remote_only: false
-
-    recipients: []
-
-    max_results: 25
-
-    enabled: true
-
-
-
-  # ==========================================
-  # SEARCH 3 : TANGERANG, INDONESIA
-  # ==========================================
-
-  - name: "Graphic Designer - Tangerang"
-
-    keywords:
-      - "Graphic Designer"
-      - "Graphic Design"
-      - "Desainer Grafis"
-      - "Desain Grafis"
-      - "Visual Designer"
-      - "Brand Designer"
-      - "Digital Designer"
-
-    location: "Tangerang, Indonesia"
-
-    match_mode: any
-
-    exclude:
-      - "intern"
-      - "internship"
-      - "magang"
-      - "trainee"
 
     remote_only: false
 
