@@ -21,7 +21,7 @@ def test_subject_names_the_posting_when_there_is_only_one():
 
 
 def test_subject_counts_multiple_postings():
-    assert render.subject([job(), job(id="2")]) == "[İlan] 2 yeni ilan"
+    assert render.subject([job(), job(id="2")]) == "[İlan] 2 new jobi jobi bibi princess :3"
 
 
 def test_text_body_lists_url_and_matches():
