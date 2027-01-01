@@ -1,6 +1,6 @@
 from job_hunter import runner
 from job_hunter.config import Config, EmailConfig, NtfyConfig, Search, Settings
-from job_hunter.linkedin import Job
+from job_hunter.linkedin import Job, RateLimited
 from job_hunter.storage import SeenStore
 
 
@@ -147,3 +147,20 @@ def test_one_broken_recipient_does_not_block_the_others(monkeypatch):
     errors = runner.notify(config, [my_job, their_job])
     assert delivered == ["friend@example.com"]
     assert len(errors) == 1
+
+
+
+def test_rate_limit_fails_run_and_does_not_update_history(monkeypatch, tmp_path):
+    class BlockedClient:
+        def __init__(self, *args, **kwargs):
+            pass
+
+        def search(self, **kwargs):
+            raise RateLimited("LinkedIn returned HTTP 429")
+
+    monkeypatch.setattr(runner, "LinkedInClient", BlockedClient)
+    config = make_config()
+    config.settings.state_file = str(tmp_path / "seen.json")
+
+    assert runner.run(config) == 2
+    assert not (tmp_path / "seen.json").exists()
