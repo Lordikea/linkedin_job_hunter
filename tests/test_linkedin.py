@@ -113,3 +113,27 @@ def test_parse_jobs_collapses_non_breaking_spaces():
 </div></li>"""
     (job,) = parse_jobs(html)
     assert job.title == "Finans Uzmanı"
+
+
+
+def test_search_stops_when_retry_after_exceeds_safe_wait(monkeypatch):
+    from types import SimpleNamespace
+    import pytest
+    from job_hunter.linkedin import LinkedInClient, RateLimited
+
+    client = LinkedInClient("ua", delay_seconds=0)
+    response = SimpleNamespace(
+        status_code=429,
+        headers={"Retry-After": "180"},
+    )
+    calls = []
+    monkeypatch.setattr(
+        client.session,
+        "get",
+        lambda *args, **kwargs: (calls.append(True), response)[1],
+    )
+
+    with pytest.raises(RateLimited, match="Retry-After=180s"):
+        client._get({"keywords": "designer"})
+
+    assert len(calls) == 1
