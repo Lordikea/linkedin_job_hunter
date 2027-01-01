@@ -75,7 +75,7 @@ settings:
 
   hours: 24
 
-  request_delay_seconds: 3
+  request_delay_seconds: 5
 
   state_file: "state/seen_jobs.json"
 
