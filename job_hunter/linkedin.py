@@ -151,11 +151,30 @@ class LinkedInClient:
             self._last_request = time.monotonic()
 
             if response.status_code == 429:
-                if attempt == 2:
-                    raise RateLimited("LinkedIn 429 döndü, tarama durduruldu.")
-                backoff = self.delay_seconds * (2 ** (attempt + 1))
-                log.warning("429 alındı, %.0f sn bekleniyor", backoff)
-                time.sleep(backoff)
+                retry_after = response.headers.get("Retry-After", "").strip()
+                try:
+                    wait_seconds = float(retry_after) if retry_after else (
+                        self.delay_seconds * (2 ** (attempt + 1))
+                    )
+                except ValueError:
+                    wait_seconds = self.delay_seconds * (2 ** (attempt + 1))
+
+                # Do not keep probing while LinkedIn is asking for a long
+                # cooldown. A later scheduled run is safer than hammering it.
+                if attempt == 2 or wait_seconds > 60:
+                    detail = (
+                        f" Retry-After={retry_after}s." if retry_after else ""
+                    )
+                    raise RateLimited(
+                        "LinkedIn returned HTTP 429; stopping this run to "
+                        f"respect the rate limit.{detail}"
+                    )
+
+                log.warning(
+                    "LinkedIn HTTP 429; waiting %.0f seconds before one retry",
+                    wait_seconds,
+                )
+                time.sleep(max(wait_seconds, 0))
                 continue
             if response.status_code in (400, 404):
                 # The guest endpoint answers 400 for "no more pages".
