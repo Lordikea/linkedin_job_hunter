@@ -38,10 +38,10 @@ def collect_new_jobs(config: Config, store: SeenStore) -> list[Job]:
                     remote_only=search.remote_only,
                 )
             except RateLimited as exc:
-                # Stop this search rather than hammering LinkedIn further; the
-                # next scheduled run picks the postings up again.
-                log.warning("%s: %s", search.name, exc)
-                break
+                # A rate limit makes the whole run incomplete. Propagate it so
+                # the CLI exits non-zero and GitHub Actions does not report a
+                # successful "no jobs" run or save state from a partial scan.
+                raise RateLimited(f"{search.name} / '{query}': {exc}") from exc
             except Exception as exc:  # network hiccup, layout change, ...
                 log.error("%s / '%s' araması başarısız: %s", search.name, query, exc)
                 continue
@@ -130,7 +130,13 @@ def run(config: Config, dry_run: bool = False) -> int:
     store = SeenStore(config.settings.state_file, config.settings.forget_after_days)
     log.info("Kayıtlı ilan sayısı: %d", len(store))
 
-    jobs = collect_new_jobs(config, store)
+    try:
+        jobs = collect_new_jobs(config, store)
+    except RateLimited as exc:
+        log.error("Search incomplete: %s", exc)
+        log.error("No job history was updated. The next scheduled run can retry.")
+        return 2
+
     if not jobs:
         log.info("Yeni ilan yok.")
         store.prune()
